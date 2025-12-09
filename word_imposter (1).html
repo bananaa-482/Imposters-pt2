@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Word Imposter</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #3a0ca3, #4361ee, #4cc9f0);
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  nav {
+    background: rgba(0, 0, 0, 0.25);
+    padding: 12px;
+    font-size: 20px;
+  }
+  nav a {
+    color: white;
+    margin: 0 12px;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 28px 12px 48px;
+  }
+  .page {
+    display: none;
+    padding: 18px;
+    width: 100%;
+    max-width: 720px;
+    margin: auto;
+    background: rgba(255,255,255,0.04);
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+  }
+  .active {
+    display: block;
+    animation: fadeIn 0.45s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  h1, h2 { margin: 8px 0; }
+  p { margin: 6px 0 16px; color: rgba(255,255,255,0.95); }
+  button {
+    padding: 12px 18px;
+    margin: 8px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #4cc9f0;
+    color: #021025;
+    cursor: pointer;
+  }
+  textarea, select, input {
+    width: 94%;
+    padding: 12px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+  .player-btn {
+    background: linear-gradient(90deg,#7209b7,#b5179e);
+    width: 100%;
+    color: white;
+    padding: 14px;
+    margin: 10px 0;
+    font-size: 18px;
+    border-radius: 10px;
+    text-align: left;
+  }
+  .card {
+    background: white;
+    color: black;
+    padding: 28px;
+    border-radius: 12px;
+    margin-top: 24px;
+    font-size: 28px;
+    animation: flipReveal 0.45s;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  @keyframes flipReveal {
+    0% { transform: rotateY(80deg); opacity: 0; }
+    100% { transform: rotateY(0); opacity: 1; }
+  }
+  footer {
+    padding: 12px;
+    text-align: center;
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+  }
+  .small { font-size: 13px; color: rgba(255,255,255,0.9); }
+  .controls { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .download-btn { background: linear-gradient(90deg,#ffd166,#ff8c42); color: #021025; }
+  .muted { color: rgba(255,255,255,0.75); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a onclick="go('home')">Home</a>
+  <a onclick="go('setup')">Start Game</a>
+  <a onclick="go('playerList')">Player View</a>
+  <a onclick="downloadGame()">Download Game</a>
+</nav>
+
+<div class="container">
+  <div id="home" class="page active">
+    <h1>Word Imposter</h1>
+    <p>A pass-and-play social deduction game. One device, lots of chaos.</p>
+    <div class="controls">
+      <button onclick="go('setup')">Start</button>
+      <button onclick="go('playerList')">Player Reveal</button>
+      <button class="download-btn" onclick="downloadGame()">Download Game</button>
+    </div>
+    <p class="muted">Tip: Use "MEME Words" for chaotic rounds — players love it.</p>
+  </div>
+
+  <div id="setup" class="page">
+    <h2>Player Names</h2>
+    <textarea id="players" rows="6" placeholder="One name per line..."></textarea>
+
+    <h2>Number of Imposters</h2>
+    <select id="imposterCount">
+      <option>1</option><option>2</option><option>3</option><option>4</option>
+    </select>
+
+    <h2>Genre</h2>
+    <select id="genre">
+      <option value="food">Food</option>
+      <option value="animals">Animals</option>
+      <option value="school">School</option>
+      <option value="events">Events</option>
+      <option value="sports">Sports</option>
+      <option value="jobs">Jobs</option>
+      <option value="movies">Movies</option>
+      <option value="places">Places</option>
+      <option value="objects">Objects</option>
+      <option value="videoGames">Video Games</option>
+      <option value="holidays">Holidays</option>
+      <option value="memeWords">MEME Words 😂</option>
+      <option value="randomFun">Random Fun</option>
+      <option value="random">Random Mix</option>
+    </select>
+
+    <div style="margin-top:12px;">
+      <button onclick="startGame()">Begin</button>
+      <button onclick="addSamplePlayers()">Add Sample Players</button>
+    </div>
+
+    <p class="small">You can add or edit genres inside the code. When ready, press Begin, then each player taps their name to reveal their role.</p>
+  </div>
+
+  <div id="playerList" class="page">
+    <h2>Tap your name</h2>
+    <div id="buttons"></div>
+    <div style="margin-top:14px;" class="controls">
+      <button onclick="go('setup')">Back</button>
+      <button onclick="resetGame()">Reset</button>
+    </div>
+  </div>
+
+  <div id="reveal" class="page">
+    <div class="card" id="roleCard"></div>
+    <div class="controls">
+      <button onclick="finishReveal()">Done</button>
+      <button onclick="copyWord()">Copy Word (for Host)</button>
+    </div>
+    <p class="small">If you are the IMPOSTER, your card will say IMPOSTER. Non-imposters will see the secret word.</p>
+  </div>
+</div>
+
+<footer>
+  <span class="muted">Made for pass-and-play. Safe for classrooms. Enjoy!</span>
+</footer>
+
+<script>
+function go(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(page);
+  if(el) el.classList.add('active');
+}
+
+const genres = {
+  food: ["Pizza","Burger","Fries","Taco","Salad","Pasta","Sushi","Steak","Soup","Cereal","Ice Cream","Strawberry","Sandwich","Hotdog","Nachos","Chicken Wings","Donut","Pancakes","Waffles","Omelet","Chili","Ramen","Bagel","Smoothie","Sausage","Curry","Burrito","Quesadilla","Gnocchi","Sashimi"],
+  animals: ["Dog","Cat","Tiger","Lion","Shark","Rabbit","Eagle","Snake","Monkey","Dolphin","Bear","Wolf","Fox","Owl","Horse","Cow","Pig","Sheep","Goat","Frog","Kangaroo","Koala","Hedgehog","Penguin","Otter","Squirrel","Cheetah","Giraffe","Hippo","Rhino"],
+  school: ["Desk","Pencil","Notebook","Teacher","Homework","Locker","Bus","Chromebook","Hall Pass","Gym","Backpack","Whiteboard","Marker","Classroom","Textbook","Calculator","Lunch Tray","Binder","Ruler","Library","Principal","Cafeteria","PE","Detention","Schedule","Lab","Essay","Project","Bell","Lecture","Tutor"],
+  events: ["Birthday","Graduation","Football Game","Concert","Parade","Picnic","Prom","Talent Show","Field Trip","Assembly","Pep Rally","Meeting","BBQ","Wedding","Pool Party","Festival","Fireworks","Sleepover","Tournament","Hiking Trip","Fundraiser","Carnival","Comedy Night","Movie Night","Reunion","Auction","Expo","Play","Ceremony","Cookout"],
+  sports: ["Basketball","Soccer","Baseball","Tennis","Track","Wrestling","Swimming","Volleyball","Football","Hockey","Golf","Lacrosse","Softball","Running","Cross Country","Boxing","Skateboarding","Skiing","Snowboarding","Cycling","Rowing","Surfing","Gymnastics","Diving","Badminton","Cricket"],
+  jobs: ["Doctor","Teacher","Firefighter","Chef","Pilot","Mechanic","Artist","Engineer","Lawyer","Coach","Dentist","Nurse","Plumber","Electrician","Scientist","Musician","Cashier","Carpenter","Paramedic","Architect","Barista","Journalist","Pharmacist","Farmer","Director","Designer","IT Specialist","Accountant","Therapist","Translator"],
+  movies: ["Star Wars","Harry Potter","Avengers","Toy Story","Spider-Man","Batman","Frozen","Cars","Shrek","Jurassic Park","Lion King","Minions","Black Panther","Hunger Games","Avatar","Inside Out","Finding Nemo","Coco","Up","Monsters Inc","The Matrix","Back to the Future","Forrest Gump","Titanic","Rocky","Inception","Jaws","Die Hard","E.T.","Lord of the Rings"],
+  places: ["Beach","Mountain","Desert","Forest","City","School","Park","Zoo","Museum","Airport","Restaurant","Mall","Stadium","Hospital","Hotel","Library","Farm","Bridge","Castle","Island","Cave","Aquarium","Harbor","Observatory","Theater","Playground","Skyscraper","Campground","Garden","Monument"],
+  objects: ["Phone","Laptop","Bottle","Chair","Table","Remote","Shoes","Headphones","Lamp","Backpack","Pillow","Wallet","Keys","Clock","Ball","Pen","TV","Camera","Glasses","Blanket","Mug","Mirror","Broom","Brush","Notebook","Scissors","Stapler","Umbrella","Toothbrush","Sunglasses"],
+  videoGames: ["Minecraft","Fortnite","Roblox","Call of Duty","Mario","Zelda","Rocket League","Madden","NBA 2K","FIFA","Pokemon","Splatoon","Valorant","Overwatch","Apex Legends","GTA","Subnautica","Among Us","Fall Guys","Terraria","Halo","Elden Ring","Animal Crossing","Stardew Valley","Doom","League of Legends","CS:GO","Minecraft Dungeons","Hades","Celeste"],
+  holidays: ["Christmas","Halloween","Easter","Thanksgiving","New Year","Valentine's Day","Fourth of July","St. Patrick's Day","Hanukkah","Kwanzaa","Birthday","Mother's Day","Father's Day","Veterans Day","Labor Day","Memorial Day","April Fools","Cinco de Mayo","Earth Day","National Dog Day","Boxing Day","Rosh Hashanah","Diwali","Carnival","Oktoberfest","Lunar New Year"],
+  memeWords: ["Rizz","Skibidi","Fanum Tax","Sigma","Ohio","NPC","Gyatt","Goofy Ahh","Based","Sus","Broski","Cap","No Cap","W Rizz","L Take","Bussin","Yapping","Bro Thinks He's Him","You Fell Off","Bro Cooking","Dogwater","Mewing","Skibidi Toilet","Grimace Shake","Stonks","Pepe","Doge","Cheems","Vibe Check","Karen"],
+  randomFun: ["Rainbow","Robot","Dragon","Unicorn","Spaceship","Treasure","Pirate","Magic","Storm","Volcano","Zombie","Alien","Time Machine","Galaxy","Cave","Diamond","Tornado","Castle","Wizard","Slime","Potion","Map","Compass","Lantern","Treasure Chest","Secret Door","Portal","Ancient Book","Crystal"]
+};
+
+let chosenWord = "";
+let imposters = [];
+let players = [];
+
+function randomFromAllGenres() {
+  let all = [].concat(...Object.values(genres));
+  return all[Math.floor(Math.random()*all.length)];
+}
+
+function addSamplePlayers() {
+  const sample = ["Alex","Sam","Taylor","Jordan","Riley"];
+  document.getElementById('players').value = sample.join("\n");
+  alert("Sample players added. Edit names as needed, then press Begin.");
+}
+
+function startGame(){
+  players = document.getElementById("players").value.split("\n").map(x=>x.trim()).filter(x=>x!=="");
+  if(players.length < 3){ alert("Need at least 3 players."); return; }
+
+  let genre = document.getElementById("genre").value;
+  if(genre === "random"){
+    chosenWord = randomFromAllGenres();
+  } else {
+    let list = genres[genre];
+    chosenWord = list[Math.floor(Math.random() * list.length)];
+  }
+
+  let count = parseInt(document.getElementById("imposterCount").value);
+  if(count >= players.length){
+    count = Math.max(1, players.length - 1);
+    alert("Too many imposters for number of players — auto-adjusted to " + count);
+  }
+
+  imposters = [];
+  while(imposters.length < count){
+    let r = Math.floor(Math.random() * players.length);
+    if(!imposters.includes(r)) imposters.push(r);
+  }
+
+  // render player buttons
+  let btnHTML = "";
+  players.forEach((p,i)=>{
+    btnHTML += `<button class='player-btn' onclick='reveal(${i})'>${p}</button>`;
+  });
+  document.getElementById("buttons").innerHTML = btnHTML;
+
+  go('playerList');
+  // hide the chosenWord and imposters from UI logs
+  console.log("Game started. Players:", players.length, "Imposters:", imposters.length);
+}
+
+function reveal(i){
+  go('reveal');
+
+  // small delay to mimic dramatic reveal
+  const card = document.getElementById("roleCard");
+  card.innerHTML = "<div style='opacity:0.6'>Revealing...</div>";
+  setTimeout(()=>{
+    if(imposters.includes(i)){
+      card.innerHTML = "<div style='font-weight:700; font-size:28px;'>❓ IMPOSTER ❓</div>";
+    } else {
+      card.innerHTML = "WORD:<br><b style='font-size:28px;'>" + chosenWord + "</b>";
+    }
+  }, 450);
+}
+
+function finishReveal(){
+  go('playerList');
+}
+
+function resetGame(){
+  players = [];
+  chosenWord = "";
+  imposters = [];
+  document.getElementById('players').value = "";
+  document.getElementById('buttons').innerHTML = "";
+  go('setup');
+}
+
+function copyWord(){
+  // Copy the chosen word (for hosts) so they can see it privately
+  if(!chosenWord){
+    alert("No word selected yet. Start a game first.");
+    return;
+  }
+  navigator.clipboard.writeText(chosenWord).then(()=> {
+    alert("Secret word copied to clipboard.");
+  }).catch(()=> {
+    alert("Couldn't copy automatically — highlight and copy: " + chosenWord);
+  });
+}
+
+/* Download the current page's HTML as a file */
+function downloadGame(){
+  const html = '<!doctype html>\\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], {type: "text/html;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = "word_imposter.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* optional: prevent accidental navigation on mobile during reveals */
+window.addEventListener('beforeunload', function (e) {
+  // do nothing if no game in progress
+  if(players.length === 0) return;
+  e.preventDefault();
+  e.returnValue = '';
+});
+</script>
+
+</body>
+</html>
